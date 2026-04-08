@@ -1,0 +1,81 @@
+name: email-triage-env
+version: "1.0.0"
+description: >
+  A realistic email-triage environment where an agent must read, classify,
+  reply to, and organise a mixed inbox. Tasks span three difficulty levels
+  (easy, medium, hard) and cover real workplace email scenarios including
+  urgent escalations, spam filtering, billing queries, and meeting coordination.
+
+author: "OpenEnv Hackathon Submission"
+tags:
+  - openenv
+  - email
+  - triage
+  - nlp
+  - real-world
+
+observation_space:
+  type: object
+  fields:
+    inbox:
+      type: array
+      description: List of email objects visible to the agent
+    current_index:
+      type: integer
+      description: Index of the email the agent is currently viewing
+    actions_taken:
+      type: array
+      description: History of all actions taken so far in the episode
+    task_id:
+      type: string
+      enum: [easy, medium, hard]
+    step_count:
+      type: integer
+
+action_space:
+  type: object
+  fields:
+    action_type:
+      type: string
+      enum: [label, reply, archive, delete, skip]
+    email_id:
+      type: string
+      description: ID of the email being acted upon
+    label:
+      type: string
+      nullable: true
+      enum: [urgent, spam, follow-up, info, meeting, billing]
+    reply_text:
+      type: string
+      nullable: true
+      description: Body of reply (required when action_type is reply)
+
+reward:
+  range: [-1.0, 1.0]
+  type: dense
+  description: >
+    Reward is given at each step based on correctness of the action.
+    Positive rewards are earned for correct labelling, appropriate disposal,
+    and meaningful replies. Penalties are applied for wrong labels, repeated
+    actions on the same email, and exceeding the step limit.
+
+tasks:
+  - id: easy
+    description: "3 emails – urgent issue, spam newsletter, meeting invite"
+    difficulty: easy
+    max_steps: 10
+    passing_score: 0.8
+
+  - id: medium
+    description: "6 emails – adds billing query, informational mail, recruiter spam"
+    difficulty: medium
+    max_steps: 20
+    passing_score: 0.75
+
+  - id: hard
+    description: "10 emails – adds legal NDA, CEO request, follow-up chain, analytics report"
+    difficulty: hard
+    max_steps: 30
+    passing_score: 0.70
+
+entry_point: "env:EmailTriageEnv"
